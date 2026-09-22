@@ -54,9 +54,12 @@ local noct        = "noctalia msg "     -- IPC prefix for all Noctalia binds
 -- --daemon so the command returns once the shell is up rather than blocking.
 -- Those packages are still installed; to go back, restore this block from the
 -- main branch and stop noctalia.
+-- Only Hyprland-specific things belong here. Session-agnostic apps go through
+-- XDG autostart (~/.config/autostart), which uwsm runs in a proper systemd
+-- scope and which also applies under GNOME/COSMIC. arch-update's tray lives
+-- there, in a file arch-update writes itself.
 hl.on("hyprland.start", function()
     hl.exec_cmd("noctalia --daemon")
-    hl.exec_cmd("arch-update --tray")
 end)
 
 
