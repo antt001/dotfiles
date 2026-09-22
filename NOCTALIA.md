@@ -1,8 +1,12 @@
 # Noctalia — evaluation notes and adoption guide
 
-Status as of **2026-09-22**: **adopted on branch `noctalia`.** On `main` the
-machine still runs the old stack (waybar + swaync + blueman + nm-applet +
-hyprpaper + hyprpolkitagent + hypridle); `git checkout main` reverts everything.
+Status as of **2026-09-22**: **adopted on branch `noctalia`, confirmed across a
+reboot.** Noctalia starts from autostart on all three monitors, owns the
+notification bus and the tray, ~96 MB PSS, with none of the old stack running.
+
+On `main` the machine still runs that old stack (waybar + swaync + blueman +
+nm-applet + hyprpaper + hyprpolkitagent + hypridle); `git checkout main` reverts
+everything.
 
 Read this before changing or reverting any of it — the trial is fully
 reproducible from the steps below and the config is reproduced in full, so none
@@ -228,7 +232,34 @@ are abandoning Noctalia for good.
    `systemctl --user enable hyprpolkitagent.service` and delete the two `.desktop`
    files.
 
-5. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
+5. **Two more things surfaced only on the first reboot** (2026-09-22), both
+   outside this repo and both required for a clean session:
+
+   - **`systemctl --user mask swaync.service`.** swaync ships
+     `/usr/share/dbus-1/services/org.erikreider.swaync.service`, which registers it
+     as the **D-Bus activation target** for `org.freedesktop.Notifications`. On boot
+     something sent a notification before Noctalia was up, D-Bus activated swaync,
+     and swaync took the bus name — leaving Noctalia's notification center inert
+     while everything looked fine. `disable` does **not** prevent this; activation
+     ignores it. Only `mask` does. Verify with:
+
+     ```sh
+     busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+       org.freedesktop.Notifications GetServerInformation
+     ```
+
+     It must answer `noctalia`. Masking is safe on `main`, where `hyprland.lua` runs
+     the swaync binary directly rather than through systemd.
+
+   - **A drop-in making the arch-update tray wait for a tray host**, at
+     `~/.config/systemd/user/'app-arch\x2dupdate\x2dtray@autostart.service.d'/wait-for-tray-host.conf`.
+     XDG autostart raced Noctalia and the applet died with *"failed to register to
+     the StatusNotifierWatcher: the name is not activatable"*. The drop-in polls for
+     `org.kde.StatusNotifierWatcher` for up to 30 s, then starts, and always exits 0
+     so it can never block login. Any other tray applet added later will need the
+     same treatment.
+
+6. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
    unused but untouched, because the `session_unlocked` hook standing in for
    `after_sleep_cmd` is still unproven. Do not delete them until it is.
 
