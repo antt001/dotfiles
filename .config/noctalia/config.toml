@@ -42,3 +42,19 @@ enabled = true
 # session locks before sleeping it does land after resume in practice.
 # Underlying cause remains aquamarine 0.15.0 leaking CRTCs (hyprwm/aquamarine#386).
 session_unlocked = "sleep 3 && hyprctl dispatch dpms on"
+
+# Bar layout. These start/center/end lists are Noctalia's documented defaults,
+# reproduced verbatim because defining [bar.default] at all replaces them —
+# they do not merge. The only change is `keyboard_layout` added to `end`:
+# layouts here are us,ru,il and the old waybar showed the active one.
+[bar.default]
+start  = ["launcher", "wallpaper", "workspaces"]
+center = ["clock"]
+end    = ["media", "tray", "notifications", "clipboard", "network", "bluetooth",
+          "keyboard_layout", "volume", "brightness", "battery", "control-center", "session"]
+
+[widget.keyboard_layout]
+hide_when_single_layout = false   # always show; three layouts are configured
+show_glyph = true
+show_label = true
+display = "short"                 # us / ru / il rather than full names
