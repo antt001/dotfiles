@@ -156,3 +156,7 @@ SAVEHIST=10000
 setopt SHARE_HISTORY
 eval "$(uv generate-shell-completion zsh)"
 eval "$(uvx --generate-shell-completion zsh)"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/ann/.local/bin:$PATH"
