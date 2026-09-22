@@ -212,7 +212,23 @@ are abandoning Noctalia for good.
 
    Screenshots stayed on `hyprshot`; `SUPER+E` stayed on nautilus.
 
-4. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
+4. **Two autostart paths outside this repo had to be suppressed**, or the old
+   daemons start on login regardless of `hyprland.lua`:
+
+   - `systemctl --user disable hyprpolkitagent.service` — it was **enabled**, so it
+     started independently of autostart and competed with Noctalia's polkit agent.
+   - `~/.config/autostart/{blueman,nm-applet}.desktop` created with `Hidden=true`,
+     shadowing the `/etc/xdg/autostart/` entries. `nm-applet.desktop` only carries
+     `NotShowIn=KDE;GNOME`, and Hyprland is neither, so it would otherwise run.
+
+   **Neither is version-controlled** (`~/.config/autostart` is not symlinked into
+   this repo), so `git checkout main` does *not* undo them. That is safe: on `main`,
+   `hyprland.lua` starts all three explicitly, so hiding the XDG entries and
+   disabling the unit changes nothing there. To fully restore the old behaviour:
+   `systemctl --user enable hyprpolkitagent.service` and delete the two `.desktop`
+   files.
+
+5. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
    unused but untouched, because the `session_unlocked` hook standing in for
    `after_sleep_cmd` is still unproven. Do not delete them until it is.
 
