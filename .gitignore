@@ -15,3 +15,6 @@ CHANGES-*.md
 # Superseded by monitors.lua (EDID-keyed); kept on disk for reference only
 .config/hypr/hmonitors.conf
 .config/hypr/wmonitors.conf
+
+# Local planning docs, not for the remote
+PLAN-*.md
