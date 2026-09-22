@@ -1,0 +1,44 @@
+# Trial config — ports ~/.config/hypr/hypridle.conf onto Noctalia's idle service.
+# Disposable: written 2026-09-22 for the Noctalia evaluation. Not in ~/dotfiles.
+
+[idle]
+behavior_order = ["dim", "lock", "screen-off", "suspend"]
+# hypridle had no fade overlay; 0 keeps behaviour identical to today.
+pre_action_fade_seconds = 0
+
+# 2.5 min — dim the backlight (never to 0; OLED-safe), restore on activity.
+[idle.behavior.dim]
+timeout = 150
+action = "command"
+command = "brightnessctl -s set 10"
+resume_command = "brightnessctl -r"
+enabled = true
+
+# 5 min — lock the session.
+[idle.behavior.lock]
+timeout = 300
+action = "lock"
+enabled = true
+
+# 5.5 min — monitors off, back on automatically when you return.
+[idle.behavior.screen-off]
+timeout = 330
+action = "screen_off"
+enabled = true
+
+# 10 min — suspend ONLY on battery. Docked (AC online) stays awake: a dock that
+# drops during s2idle trips the aquamarine 0.15.0 CRTC leak (hyprwm/aquamarine#386)
+# and the externals come back dead. Lock + screen-off above still apply on AC.
+[idle.behavior.suspend]
+timeout = 600
+action = "command"
+command = '[ "$(cat /sys/class/power_supply/AC/online)" = 1 ] || systemctl suspend'
+enabled = true
+
+[hooks]
+# Port of hypridle's `after_sleep_cmd`. Delays the wake-up modeset so the dock's
+# DisplayPort-MST hub has re-trained before the first commit. Noctalia has no
+# after-sleep/resume hook; session_unlocked is the nearest fit, and since the
+# session locks before sleeping it does land after resume in practice.
+# Underlying cause remains aquamarine 0.15.0 leaking CRTCs (hyprwm/aquamarine#386).
+session_unlocked = "sleep 3 && hyprctl dispatch dpms on"

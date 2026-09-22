@@ -1,12 +1,12 @@
 # Noctalia — evaluation notes and adoption guide
 
-Status as of **2026-09-22**: **evaluated, works, NOT adopted.** Nothing here is
-wired into the session yet; a reboot returns the machine to waybar + swaync +
-blueman + nm-applet + hyprpaper + hyprpolkitagent + hypridle.
+Status as of **2026-09-22**: **adopted on branch `noctalia`.** On `main` the
+machine still runs the old stack (waybar + swaync + blueman + nm-applet +
+hyprpaper + hyprpolkitagent + hypridle); `git checkout main` reverts everything.
 
-Read this before re-evaluating or adopting — the trial is fully reproducible from
-the steps below and the config is reproduced in full, so none of it needs
-rediscovering.
+Read this before changing or reverting any of it — the trial is fully
+reproducible from the steps below and the config is reproduced in full, so none
+of it needs rediscovering.
 
 ## What it is
 
@@ -169,20 +169,52 @@ Not proven:
   v4 leak, but worth a re-check across a normal day.
 - Behaviour after a *reboot* — the trial never restarted the session.
 
-## To adopt it (not done)
+## What adoption changed (branch `noctalia`)
 
-1. `~/.config/hypr/config/autostart.lua` (or wherever autostart lives):
-   `hl.exec_cmd("noctalia")` — or `noctalia --daemon` if the compositor wants the
-   command to return.
-2. Port binds to `hl.bind` using `noctalia msg …`. The IPC verbs:
-   `panel-toggle launcher|control-center|clipboard|wallpaper|session`,
-   `settings-toggle`, `window-switcher`, `session lock`,
-   `volume-up|volume-down|volume-mute|mic-mute`, `media toggle|next|previous`,
-   `brightness-up|brightness-down`, `screenshot-region|screenshot-fullscreen`.
-   `KEYBINDINGS.md`'s paste block is still hyprlang and needs translating anyway.
-3. Remove waybar / swaync / blueman / nm-applet / hyprpaper / hyprpolkitagent /
-   hypridle from autostart. Keep the packages installed until you are sure.
-4. Move `config.toml` into `~/dotfiles/.config/noctalia/` and symlink, matching
-   how `.config/hypr` is handled.
-5. hyprlock and hypridle configs become dead weight — leave them in place until
-   the hook above is proven.
+All of this is on the `noctalia` branch only.
+
+**To revert:**
+
+```sh
+cd ~/dotfiles && git checkout main
+```
+
+Then either log out and back in (autostart only runs at session start, so a
+config reload alone will not bring the old daemons back), or start them by hand:
+
+```sh
+pkill -x noctalia
+nm-applet & waybar & hyprpaper & hypridle & blueman-applet & swaync &
+systemctl --user start hyprpolkitagent
+```
+
+Note `git checkout main` removes `.config/noctalia/` from the repo, which leaves
+`~/.config/noctalia` a **dangling symlink**. Harmless while noctalia is not
+running, and it heals on `git checkout noctalia`. Remove the symlink only if you
+are abandoning Noctalia for good.
+
+1. **`.config/hypr/hyprland.lua` autostart** — the seven old daemons replaced by
+   `hl.exec_cmd("noctalia --daemon")`. `arch-update --tray` kept. The packages are
+   all still installed, so reverting needs no reinstall.
+2. **`.config/noctalia/`** added here, with `~/.config/noctalia` symlinked to it
+   (`../dotfiles/.config/noctalia`), matching how `.config/hypr` is handled.
+   Noctalia reads every `*.toml` in that directory.
+3. **Binds re-pointed** at `noctalia msg …` via a `local noct` prefix:
+
+   | Key | Now runs |
+   | --- | --- |
+   | `SUPER+R` | `panel-toggle launcher` (was rofi; `menu` var kept for scripts) |
+   | `SUPER+L` | `session lock` (was hyprlock) — matches the idle lock |
+   | `SUPER+N` | `panel-toggle control-center notifications` (was swaync-client) |
+   | `SUPER+SHIFT+N` | `notification-dnd-toggle` (was swaync-client -d) |
+   | volume / mic / brightness | `volume-*`, `mic-mute`, `brightness-*` (was wpctl / brightnessctl) |
+   | media keys | `media toggle|next|previous` (was playerctl) |
+
+   Screenshots stayed on `hyprshot`; `SUPER+E` stayed on nautilus.
+
+4. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
+   unused but untouched, because the `session_unlocked` hook standing in for
+   `after_sleep_cmd` is still unproven. Do not delete them until it is.
+
+Verified after the change: config parses (`Hyprland --verify-config -c`), 3
+monitors up, binds registered, DND toggles and restores, volume round-trips.
