@@ -150,6 +150,8 @@ idle] registered idle behavior 'dim' timeout=150s ...
 - **Idle behaviors ship `enabled = false`.** Installing Noctalia and stopping
   hypridle without writing the config above leaves nothing dimming, locking or
   suspending.
+- **The polkit agent ships disabled** (`[shell] polkit_agent = false`) — same
+  trap as the idle behaviors. Nothing warns you; polkit just denies.
 - Bars spawn on every monitor by default; per-monitor entries are *overrides*.
 - Wallpaper is enabled by default and draws its own — stopping hyprpaper does not
   leave a blank screen.
@@ -221,6 +223,11 @@ are abandoning Noctalia for good.
 
    - `systemctl --user disable hyprpolkitagent.service` — it was **enabled**, so it
      started independently of autostart and competed with Noctalia's polkit agent.
+     **Correction (2026-11-01):** Noctalia's agent is **off by default**
+     (`[shell] polkit_agent`), so from 2026-09-22 until 2026-11-01 the session had
+     **no polkit agent at all** — every polkit-gated action was silently denied
+     (fprintd enroll, KeePassXC Quick Unlock: *"No Polkit authentication agent was
+     available"*). Fixed by item 7.
    - `~/.config/autostart/{blueman,nm-applet}.desktop` created with `Hidden=true`,
      shadowing the `/etc/xdg/autostart/` entries. `nm-applet.desktop` only carries
      `NotShowIn=KDE;GNOME`, and Hyprland is neither, so it would otherwise run.
@@ -262,6 +269,14 @@ are abandoning Noctalia for good.
 6. **Left in place deliberately**: `hyprlock.conf` and `hypridle.conf` are now
    unused but untouched, because the `session_unlocked` hook standing in for
    `after_sleep_cmd` is still unproven. Do not delete them until it is.
+
+7. **`[shell] polkit_agent = true`** (2026-11-01) in `config.toml` — enables the
+   built-in agent that item 4 assumed was running. Applied by a config hot-reload;
+   no restart was needed. Confirmed working by a KeePassXC Quick Unlock prompt. With
+   `/etc/pam.d/polkit-1` (changelog §15) that prompt accepts a fingerprint.
+   Lock-screen fingerprint unlock (`lockscreen.fingerprint`) is **on by default**
+   and uses fprintd over D-Bus directly, not PAM. Before fprintd was installed it
+   logged `[fingerprint] no fprintd device available` on every lock.
 
 Verified after the change: config parses (`Hyprland --verify-config -c`), 3
 monitors up, binds registered, DND toggles and restores, volume round-trips.
