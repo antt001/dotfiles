@@ -58,3 +58,9 @@ hide_when_single_layout = false   # always show; three layouts are configured
 show_glyph = true
 show_label = true
 display = "short"                 # us / ru / il rather than full names
+
+# Built-in polkit agent (off by default). Replaces hyprpolkitagent from `main`;
+# without it fprintd enroll, KeePassXC Quick Unlock, nautilus mounts and NM
+# changes are denied with "no polkit authentication agent".
+[shell]
+polkit_agent = true
