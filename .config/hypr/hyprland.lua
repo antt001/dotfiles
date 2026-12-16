@@ -16,6 +16,25 @@
 -- Swap this line for frappe / latte / macchiato once those are converted too.
 local theme = require("themes.catppuccin.mocha")
 
+-- Optional machine-specific settings live in host.lua.  It is deliberately
+-- ignored by Git: a clone without that file (such as the laptop) uses only
+-- this shared configuration.  If a local file exists, let errors surface so
+-- a broken host override is never silently ignored.
+local host = {}
+local hostOverride = io.open(os.getenv("HOME") .. "/.config/hypr/host.lua", "r")
+if hostOverride then
+    hostOverride:close()
+    host = require("host")
+end
+
+for name, value in pairs(host.env or {}) do
+    hl.env(name, value)
+end
+
+if host.config then
+    hl.config(host.config)
+end
+
 
 ------------------
 ---- MONITORS ----
@@ -26,7 +45,11 @@ local theme = require("themes.catppuccin.mocha")
 -- description rather than connector name (DP-5/DP-6 became DP-7/DP-8 across a
 -- dock re-plug). Supersedes hmonitors.lua / wmonitors.lua, which are kept only
 -- for reference.
-require("monitors")
+require("monitors")(host)
+
+if type(host.configure) == "function" then
+    host.configure()
+end
 
 
 ---------------------
@@ -165,6 +188,9 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,
         disable_hyprland_logo   = false,
+        -- If the lock app (Noctalia) dies or Hyprland restarts while locked, let a new lock app take the
+        -- lock over instead of leaving the dead "lockscreen app died" screen. Added 2026-12-14.
+        allow_session_lock_restore = true,
     },
 })
 
