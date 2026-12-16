@@ -18,3 +18,10 @@ CHANGES-*.md
 
 # Local planning docs, not for the remote
 PLAN-*.md
+
+# Per-machine Hyprland settings.  Copy host.example.lua to host.lua on a
+# machine that needs an override; host.lua is loaded only when present.
+.config/hypr/host.lua
+
+# Optional desktop override for an external polkit agent
+/.config/noctalia/zz-local.toml

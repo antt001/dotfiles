@@ -280,3 +280,26 @@ are abandoning Noctalia for good.
 
 Verified after the change: config parses (`Hyprland --verify-config -c`), 3
 monitors up, binds registered, DND toggles and restores, volume round-trips.
+
+## Desktop overrides
+
+The laptop uses the shared monitor rules and Noctalia's built-in polkit
+agent. Leave both local override files absent for that setup.
+
+For another machine, adapt `.config/hypr/host.example.lua` to the outputs
+shown by `hyprctl monitors` and save it as `.config/hypr/host.lua`. Setting
+`workspace_pinning = false` skips both laptop workspace assignments and
+the dock reconnect handler. Make sure the file is visible under
+`~/.config/hypr/` if Stow links individual files.
+
+Only if a separate authentication agent already starts on login, create
+`~/.config/noctalia/zz-local.toml` with the following contents.
+
+```toml
+[shell]
+polkit_agent = false
+```
+
+Check the merged setting with `noctalia config export full | grep polkit_agent`.
+Both local files are ignored by Git. Leave the external agent running when
+using this override.

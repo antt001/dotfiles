@@ -29,10 +29,12 @@ enabled = true
 # 10 min — suspend ONLY on battery. Docked (AC online) stays awake: a dock that
 # drops during s2idle trips the aquamarine 0.15.0 CRTC leak (hyprwm/aquamarine#386)
 # and the externals come back dead. Lock + screen-off above still apply on AC.
+# Tests for AC offline rather than "not online", so a machine with no AC supply
+# at all (the desktop) never suspends.
 [idle.behavior.suspend]
 timeout = 600
 action = "command"
-command = '[ "$(cat /sys/class/power_supply/AC/online)" = 1 ] || systemctl suspend'
+command = '[ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 0 ] && systemctl suspend'
 enabled = true
 
 [hooks]
@@ -41,7 +43,8 @@ enabled = true
 # after-sleep/resume hook; session_unlocked is the nearest fit, and since the
 # session locks before sleeping it does land after resume in practice.
 # Underlying cause remains aquamarine 0.15.0 leaking CRTCs (hyprwm/aquamarine#386).
-session_unlocked = "sleep 3 && hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'"
+# Lua-config Hyprland rejects the legacy `dispatch dpms on` form.
+session_unlocked = "sleep 3 && hyprctl dispatch 'hl.dsp.dpms({action = \"on\"})'"
 
 # Bar layout. These start/center/end lists are Noctalia's documented defaults,
 # reproduced verbatim because defining [bar.default] at all replaces them —
