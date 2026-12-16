@@ -1,0 +1,3 @@
+# Keep the delayed Hyprland dock workaround out of other sessions.
+[hooks]
+session_unlocked = """if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -z "${MANGO_INSTANCE_SIGNATURE:-}" ]; then sleep 3 && hyprctl dispatch 'hl.dsp.dpms({action = "on"})'; fi"""
