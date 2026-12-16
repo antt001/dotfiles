@@ -41,7 +41,7 @@ enabled = true
 # after-sleep/resume hook; session_unlocked is the nearest fit, and since the
 # session locks before sleeping it does land after resume in practice.
 # Underlying cause remains aquamarine 0.15.0 leaking CRTCs (hyprwm/aquamarine#386).
-session_unlocked = "sleep 3 && hyprctl dispatch dpms on"
+session_unlocked = "sleep 3 && hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'"
 
 # Bar layout. These start/center/end lists are Noctalia's documented defaults,
 # reproduced verbatim because defining [bar.default] at all replaces them —
