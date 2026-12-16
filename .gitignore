@@ -25,3 +25,6 @@ PLAN-*.md
 
 # Optional desktop override for an external polkit agent
 /.config/noctalia/zz-local.toml
+
+# Local Mango display settings
+/.config/mango/host.conf
